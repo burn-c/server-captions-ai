@@ -76,7 +76,7 @@ function parseCorsOrigins(value: string | undefined): string[] | "*" {
 }
 
 export const config: AppConfig = {
-  port: parsePort(process.env.PORT, 3000),
+  port: parsePort(process.env.PORT, 3001),
   host: process.env.HOST?.trim() || "0.0.0.0",
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
   warmupModel: parseBoolean(process.env.WARMUP_MODEL, false),
