@@ -8,6 +8,17 @@ A versão do topo deve sempre corresponder ao campo `version` do `package.json`.
 
 ## [Não lançado]
 
+## [1.1.0] - 2026-12-02
+
+### Alterado
+
+- Modelo padrão passa a ser `Xenova/m2m100_418M` (`en` → `pt`), com pico de memória
+  de ~700 MB e funcionamento na VM de 2 GB do Docker Desktop.
+- Códigos de idioma padrão passam a ser `en` e `pt` (formato do m2m100). O NLLB-200
+  continua disponível via `TRANSLATION_MODEL=Xenova/nllb-200-distilled-600M` com
+  `SRC_LANG=eng_Latn` e `TGT_LANG=por_Latn` (requer 4 GB+ de RAM).
+- Documentação atualizada com os requisitos de memória de cada modelo.
+
 ## [1.0.0] - 2026-12-02
 
 ### Adicionado
@@ -46,4 +57,5 @@ A versão do topo deve sempre corresponder ao campo `version` do `package.json`.
   (`MODEL_CACHE_DIR`), em vez de ficar dentro de `node_modules`.
 - `compose.yaml` agora repassa `SRC_LANG`, `TGT_LANG` e `WARMUP_MODEL` ao container.
 
+[1.1.0]: https://github.com/burn-c/captions-ai/releases/tag/server-v1.1.0
 [1.0.0]: https://github.com/burn-c/captions-ai/releases/tag/server-v1.0.0
