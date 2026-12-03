@@ -6,10 +6,10 @@ services:
       NODE_ENV: production
       PORT: 3000
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
-      TRANSLATION_MODEL: ${TRANSLATION_MODEL:-Xenova/nllb-200-distilled-600M}
+      TRANSLATION_MODEL: ${TRANSLATION_MODEL:-Xenova/m2m100_418M}
       TRANSLATION_DTYPE: ${TRANSLATION_DTYPE:-q8}
-      SRC_LANG: ${SRC_LANG:-eng_Latn}
-      TGT_LANG: ${TGT_LANG:-por_Latn}
+      SRC_LANG: ${SRC_LANG:-en}
+      TGT_LANG: ${TGT_LANG:-pt}
       WARMUP_MODEL: ${WARMUP_MODEL:-false}
       MODEL_CACHE_DIR: /home/node/.cache/huggingface
     ports:

@@ -29,9 +29,9 @@ export interface TranslationConfig {
   model: string;
   /** Quantização aplicada aos pesos ao carregar o modelo. */
   dtype: QuantizationDtype;
-  /** Idioma de origem padrão (código NLLB). */
+  /** Idioma de origem padrão (código do modelo). */
   sourceLang: string;
-  /** Idioma de destino padrão (código NLLB). */
+  /** Idioma de destino padrão (código do modelo). */
   targetLang: string;
   /** Diretório de cache do modelo. `undefined` usa o padrão da biblioteca. */
   cacheDir?: string;
@@ -81,10 +81,10 @@ export const config: AppConfig = {
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
   warmupModel: parseBoolean(process.env.WARMUP_MODEL, false),
   translation: {
-    model: process.env.TRANSLATION_MODEL?.trim() || "Xenova/nllb-200-distilled-600M",
+    model: process.env.TRANSLATION_MODEL?.trim() || "Xenova/m2m100_418M",
     dtype: (process.env.TRANSLATION_DTYPE?.trim() as QuantizationDtype) || "q8",
-    sourceLang: process.env.SRC_LANG?.trim() || "eng_Latn",
-    targetLang: process.env.TGT_LANG?.trim() || "por_Latn",
+    sourceLang: process.env.SRC_LANG?.trim() || "en",
+    targetLang: process.env.TGT_LANG?.trim() || "pt",
     cacheDir: process.env.MODEL_CACHE_DIR?.trim() || undefined
   }
 };

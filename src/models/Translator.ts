@@ -3,9 +3,9 @@ import type { TranslationPipeline } from "@huggingface/transformers";
 import { config, type TranslationConfig } from "../config.js";
 
 export interface TranslateOptions {
-  /** Código NLLB do idioma de origem (ex.: `eng_Latn`). */
+  /** Código de idioma de origem do modelo (ex.: `en`; NLLB usa `eng_Latn`). */
   srcLang?: string;
-  /** Código NLLB do idioma de destino (ex.: `por_Latn`). */
+  /** Código de idioma de destino do modelo (ex.: `pt`; NLLB usa `por_Latn`). */
   tgtLang?: string;
 }
 
