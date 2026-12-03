@@ -8,6 +8,11 @@ A versão do topo deve sempre corresponder ao campo `version` do `package.json`.
 
 ## [Não lançado]
 
+### Alterado
+
+- Porta padrão passa de `3000` para `3001` (`PORT`, Dockerfile, Compose e
+  healthcheck), evitando conflito com outros serviços locais.
+
 ## [1.1.0] - 2026-12-02
 
 ### Alterado

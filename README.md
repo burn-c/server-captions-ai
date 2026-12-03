@@ -45,6 +45,18 @@ No fluxo completo da aplicação:
 
 A ideia é manter o back-end pequeno e previsível: **uma rota de tradução**, um modelo carregado uma única vez e um contrato JSON estável que o front-end já consome.
 
+## 🧭 Portas do ecossistema
+
+Os três projetos usam portas fixas para não conflitarem entre si:
+
+| Projeto | Porta padrão |
+|---|---|
+| `front-captions-ai` | `5173` |
+| `server-captions-ai` (este) | `3001` |
+| `server-audio-captions-ai` | `5001` |
+
+> A porta `5000` é evitada de propósito: no macOS ela é ocupada pelo **AirPlay Receiver**.
+
 ## 🔥 Funcionalidades
 
 - 🌐 **Tradução EN → PT-BR** - Legenda traduzida com m2m100 418M
@@ -120,7 +132,7 @@ pnpm dev
 5. Teste a tradução:
 
 ```bash
-curl -X POST http://localhost:3000/translate \
+curl -X POST http://localhost:3001/translate \
   -H "Content-Type: application/json" \
   -d '{"text":"a cat sitting on a couch"}'
 ```
@@ -178,12 +190,12 @@ Erros retornam JSON no formato `{ "error": "..." }`:
 
 ```bash
 # Tradução padrão (EN → PT-BR)
-curl -X POST http://localhost:3000/translate \
+curl -X POST http://localhost:3001/translate \
   -H "Content-Type: application/json" \
   -d '{"text":"the dog is running in the park"}'
 
 # Escolhendo outro par de idiomas
-curl -X POST http://localhost:3000/translate \
+curl -X POST http://localhost:3001/translate \
   -H "Content-Type: application/json" \
   -d '{"text":"hello world","src_lang":"en","tgt_lang":"es"}'
 ```
@@ -196,7 +208,7 @@ Ajuste o `.env` criado no passo 3 conforme necessário:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `PORT` | `3000` | Porta HTTP do servidor |
+| `PORT` | `3001` | Porta HTTP do servidor |
 | `HOST` | `0.0.0.0` | Interface de escuta |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origens permitidas, separadas por vírgula (`*` libera todas) |
 | `TRANSLATION_MODEL` | `Xenova/m2m100_418M` | Modelo do Hugging Face usado na tradução |
@@ -216,7 +228,7 @@ O projeto inclui `Dockerfile` multi-stage (build TypeScript + runtime enxuto) e 
 docker compose up --build
 ```
 
-A aplicação fica disponível em [http://localhost:3000](http://localhost:3000). O volume `model-cache` persiste os pesos do modelo entre reinícios do container, e o `healthcheck` consulta `GET /health`.
+A aplicação fica disponível em [http://localhost:3001](http://localhost:3001). O volume `model-cache` persiste os pesos do modelo entre reinícios do container, e o `healthcheck` consulta `GET /health`.
 
 > 💡 **Memória:** o `m2m100_418M` em `q8` usa cerca de **700 MB** durante a inferência, rodando bem na VM padrão de 2 GB do Docker Desktop. Se quiser a qualidade superior do NLLB-200 (`TRANSLATION_MODEL=Xenova/nllb-200-distilled-600M` com `SRC_LANG=eng_Latn`/`TGT_LANG=por_Latn`), aumente a memória da VM para **4 GB ou mais**: o NLLB passa de 1,7 GB e pode ser encerrado por `SIGKILL` (exit 137) em 2 GB.
 
@@ -224,7 +236,7 @@ Para construir e rodar a imagem manualmente:
 
 ```bash
 docker build -t captions-ai-server .
-docker run --rm -p 3000:3000 -v captions-model-cache:/home/node/.cache/huggingface captions-ai-server
+docker run --rm -p 3001:3001 -v captions-model-cache:/home/node/.cache/huggingface captions-ai-server
 ```
 
 ## 🛠 Tecnologias
