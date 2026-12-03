@@ -1,0 +1,19 @@
+# Arquivos que não precisam ir para o contexto de build.
+**/.dockerignore
+**/.env
+**/.env.*
+!**/.env.example
+**/.git
+**/.gitignore
+**/.vscode
+**/.idea
+**/.cache
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/.DS_Store
+**/Dockerfile*
+**/compose.y*ml
+LICENSE
+README.md
