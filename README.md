@@ -1,7 +1,7 @@
 <h1 align="center">🎬 Caption AI — Server</h1>
 
 <h3 align="center">
-Da legenda em inglês à legenda em português — com NLLB-200.
+Da legenda em inglês à legenda em português — com m2m100.
 </h3>
 <h5 align="center">
   Feito com Node.js | TypeScript | Express | Transformers.js
@@ -13,7 +13,7 @@ Da legenda em inglês à legenda em português — com NLLB-200.
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-3-FFD21E?logo=huggingface&logoColor=0b0e14">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-10B981">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.0-10B981">
   <a href="https://www.linkedin.com/in/carlosoliveiradev/">
     <img alt="Made by Carlos Oliveira" src="https://img.shields.io/badge/made%20by-carlos%20oliveira-10B981">
   </a>
@@ -34,24 +34,24 @@ Da legenda em inglês à legenda em português — com NLLB-200.
 
 ## 💡 Sobre
 
-**Caption AI Server** é o serviço de tradução do [Caption AI](../front-captions-ai). Ele recebe o texto de uma legenda em inglês e devolve a versão em português, usando o modelo multilíngue **NLLB-200 distilled 600M** rodando em Node.js via **Transformers.js**.
+**Caption AI Server** é o serviço de tradução do [Caption AI](../front-captions-ai). Ele recebe o texto de uma legenda em inglês e devolve a versão em português, usando o modelo multilíngue **m2m100 418M** rodando em Node.js via **Transformers.js**.
 
 No fluxo completo da aplicação:
 
 1. O front-end gera a legenda em inglês **direto no navegador**;
 2. Envia apenas o texto para este servidor em `POST /translate`;
-3. O servidor traduz com NLLB-200 e devolve `[{ "translation_text": "..." }]`;
+3. O servidor traduz com m2m100 e devolve `[{ "translation_text": "..." }]`;
 4. O front-end segue para o serviço de **text-to-speech** e reproduz o áudio.
 
 A ideia é manter o back-end pequeno e previsível: **uma rota de tradução**, um modelo carregado uma única vez e um contrato JSON estável que o front-end já consome.
 
 ## 🔥 Funcionalidades
 
-- 🌐 **Tradução EN → PT-BR** - Legenda traduzida com NLLB-200 distilled 600M
+- 🌐 **Tradução EN → PT-BR** - Legenda traduzida com m2m100 418M
 - 🧠 **Modelo local (server-side)** - Inferência com `onnxruntime-node`, sem depender de API externa
 - ⚡ **Carregamento único** - O pipeline é criado uma vez e compartilhado entre requisições concorrentes
 - 🔁 **Retry automático** - Se o download/carregamento falhar, a próxima requisição tenta de novo
-- 🌍 **Idiomas configuráveis** - `src_lang`/`tgt_lang` por requisição, com padrão `eng_Latn` → `por_Latn`
+- 🌍 **Idiomas configuráveis** - `src_lang`/`tgt_lang` por requisição, com padrão `en` → `pt`
 - 🩺 **Health check** - `GET /health` com status e uptime (usado pelo Docker)
 - 🛟 **Erros claros** - JSON `{ "error": "..." }` para 400, 404 e 500
 - 🔒 **CORS configurável** - Padrão liberado para o Vite em `http://localhost:5173`
@@ -73,8 +73,8 @@ Front-end (browser)
 ┌──────────────────────────────────┐
 │ Transformers.js                  │
 │ pipeline("translation",          │
-│   "Xenova/nllb-200-distilled-600M", q8) │
-│ src_lang: eng_Latn → por_Latn    │
+│   "Xenova/m2m100_418M", q8)      │
+│ src_lang: en → tgt_lang: pt      │
 └──────────────┬───────────────────┘
                │ "um gato sentado em um sofá"
                ▼
@@ -149,12 +149,12 @@ Corpo da requisição:
 ```json
 {
   "text": "a cat sitting on a couch",
-  "src_lang": "eng_Latn",
-  "tgt_lang": "por_Latn"
+  "src_lang": "en",
+  "tgt_lang": "pt"
 }
 ```
 
-`src_lang` e `tgt_lang` são **opcionais** (códigos [NLLB/FLORES-200](https://github.com/facebookresearch/flores/blob/main/flores200/README.md#languages-in-flores-200)). Sem eles, o servidor usa `SRC_LANG` e `TGT_LANG` do ambiente.
+`src_lang` e `tgt_lang` são **opcionais** e usam os códigos de idioma aceitos pelo modelo (o padrão `m2m100` usa códigos curtos como `en`, `pt`, `es`; se trocar para o NLLB-200, use `eng_Latn`, `por_Latn`, ...). Sem eles, o servidor usa `SRC_LANG` e `TGT_LANG` do ambiente.
 
 Resposta `200`:
 
@@ -185,7 +185,7 @@ curl -X POST http://localhost:3000/translate \
 # Escolhendo outro par de idiomas
 curl -X POST http://localhost:3000/translate \
   -H "Content-Type: application/json" \
-  -d '{"text":"hello world","src_lang":"eng_Latn","tgt_lang":"spa_Latn"}'
+  -d '{"text":"hello world","src_lang":"en","tgt_lang":"es"}'
 ```
 
 > ⚠️ O CORS precisa liberar a origem do front-end (padrão: `http://localhost:5173`).
@@ -199,10 +199,10 @@ Ajuste o `.env` criado no passo 3 conforme necessário:
 | `PORT` | `3000` | Porta HTTP do servidor |
 | `HOST` | `0.0.0.0` | Interface de escuta |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origens permitidas, separadas por vírgula (`*` libera todas) |
-| `TRANSLATION_MODEL` | `Xenova/nllb-200-distilled-600M` | Modelo do Hugging Face usado na tradução |
+| `TRANSLATION_MODEL` | `Xenova/m2m100_418M` | Modelo do Hugging Face usado na tradução |
 | `TRANSLATION_DTYPE` | `q8` | Quantização dos pesos (`fp32`, `fp16`, `q8`, `q4`, ...) |
-| `SRC_LANG` | `eng_Latn` | Idioma de origem padrão (código NLLB) |
-| `TGT_LANG` | `por_Latn` | Idioma de destino padrão (código NLLB) |
+| `SRC_LANG` | `en` | Idioma de origem padrão (código do modelo) |
+| `TGT_LANG` | `pt` | Idioma de destino padrão (código do modelo) |
 | `WARMUP_MODEL` | `false` | Baixa o modelo no boot em vez da primeira requisição |
 | `MODEL_CACHE_DIR` | _(padrão da lib)_ | Diretório de cache do modelo |
 
@@ -218,7 +218,7 @@ docker compose up --build
 
 A aplicação fica disponível em [http://localhost:3000](http://localhost:3000). O volume `model-cache` persiste os pesos do modelo entre reinícios do container, e o `healthcheck` consulta `GET /health`.
 
-> ⚠️ **Memória:** o modelo NLLB-200 `q8` chega a picos acima de **2 GB** durante a inferência. Se o Docker Desktop estiver limitado a 2 GB, o container é encerrado (`SIGKILL`/exit 137) ao traduzir. Aumente a memória da VM para **4 GB ou mais** (Settings → Resources). Em ambientes com pouca RAM, use um modelo menor, por exemplo `Xenova/m2m100_418M` com `SRC_LANG=en` e `TGT_LANG=pt`.
+> 💡 **Memória:** o `m2m100_418M` em `q8` usa cerca de **700 MB** durante a inferência, rodando bem na VM padrão de 2 GB do Docker Desktop. Se quiser a qualidade superior do NLLB-200 (`TRANSLATION_MODEL=Xenova/nllb-200-distilled-600M` com `SRC_LANG=eng_Latn`/`TGT_LANG=por_Latn`), aumente a memória da VM para **4 GB ou mais**: o NLLB passa de 1,7 GB e pode ser encerrado por `SIGKILL` (exit 137) em 2 GB.
 
 Para construir e rodar a imagem manualmente:
 
@@ -232,7 +232,7 @@ docker run --rm -p 3000:3000 -v captions-model-cache:/home/node/.cache/huggingfa
 - [Node.js 22+](https://nodejs.org/) com ES Modules
 - [TypeScript](https://www.typescriptlang.org/)
 - [Express 5](https://expressjs.com/)
-- [Transformers.js](https://huggingface.co/docs/transformers.js) (`Xenova/nllb-200-distilled-600M`, quantizado `q8`)
+- [Transformers.js](https://huggingface.co/docs/transformers.js) (`Xenova/m2m100_418M`, quantizado `q8`)
 - [ONNX Runtime](https://onnxruntime.ai/) (inferência nativa via `onnxruntime-node`)
 - [tsx](https://tsx.is/) (execução de TypeScript em desenvolvimento)
 - [Node Test Runner](https://nodejs.org/api/test.html)
@@ -259,7 +259,7 @@ docker run --rm -p 3000:3000 -v captions-model-cache:/home/node/.cache/huggingfa
     ├── config.ts              # Configuração via variáveis de ambiente
     ├── app.test.ts            # Testes das rotas com tradutor injetado
     └── models/
-        ├── Translator.ts      # Pipeline NLLB (singleton lazy)
+        ├── Translator.ts      # Pipeline de tradução (singleton lazy)
         └── api.ts             # Fachada translate(text)
 ```
 
@@ -277,14 +277,14 @@ docker run --rm -p 3000:3000 -v captions-model-cache:/home/node/.cache/huggingfa
 
 O histórico de mudanças está documentado em [CHANGELOG.md](./CHANGELOG.md), seguindo o
 formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão atual é
-**1.0.0**, a mesma declarada no `package.json`.
+**1.1.0**, a mesma declarada no `package.json`.
 
 ## ⚠️ Observações e limitações
 
-- **Primeiro uso**: o download inicial dos pesos (~600 MB) é feito via Hugging Face e pode demorar em conexões lentas.
-- **Memória**: o modelo quantizado fica residente no processo; reserve pelo menos ~2,5 GB de RAM para o servidor. Em Docker Desktop com 2 GB o container pode ser morto durante a inferência — use 4 GB+ ou um modelo menor (ex.: `Xenova/m2m100_418M` com `SRC_LANG=en` e `TGT_LANG=pt`).
+- **Primeiro uso**: o download inicial dos pesos (~450 MB) é feito via Hugging Face e pode demorar em conexões lentas.
+- **Memória**: o `m2m100_418M` quantizado usa ~700 MB durante a inferência, rodando bem em 2 GB. O NLLB-200 opcional passa de 1,7 GB e pode ser morto em Docker Desktop com 2 GB — use 4 GB+ para esse modelo.
 - **CPU**: a inferência roda em CPU. Textos muito longos não são divididos em chunks — a rota é pensada para legendas curtas.
-- **Códigos de idioma**: `src_lang`/`tgt_lang` precisam ser códigos NLLB válidos (ex.: `eng_Latn`, `por_Latn`, `spa_Latn`); valores inválidos resultam em erro do modelo.
+- **Códigos de idioma**: `src_lang`/`tgt_lang` precisam ser válidos para o modelo em uso (o padrão `m2m100` usa `en`, `pt`, `es`, ...; o NLLB-200 usa `eng_Latn`, `por_Latn`, ...); valores inválidos resultam em erro do modelo.
 - **CORS**: se o front-end rodar em outra origem/porta, ajuste `CORS_ORIGIN`.
 
 ---
