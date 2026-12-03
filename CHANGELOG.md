@@ -44,5 +44,6 @@ A versão do topo deve sempre corresponder ao campo `version` do `package.json`.
 - Falhas no carregamento/execução do modelo retornam `500` em JSON em vez de erro não tratado.
 - Cache do modelo pode ser direcionado para um volume persistente no Docker
   (`MODEL_CACHE_DIR`), em vez de ficar dentro de `node_modules`.
+- `compose.yaml` agora repassa `SRC_LANG`, `TGT_LANG` e `WARMUP_MODEL` ao container.
 
 [1.0.0]: https://github.com/burn-c/captions-ai/releases/tag/server-v1.0.0
