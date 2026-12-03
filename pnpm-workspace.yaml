@@ -1,0 +1,7 @@
+# Dependências nativas que precisam rodar scripts de instalação
+# (onnxruntime e sharp são usados pelo @huggingface/transformers).
+allowBuilds:
+  esbuild: true
+  onnxruntime-node: true
+  protobufjs: true
+  sharp: true
