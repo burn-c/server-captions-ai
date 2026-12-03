@@ -218,6 +218,8 @@ docker compose up --build
 
 A aplicação fica disponível em [http://localhost:3000](http://localhost:3000). O volume `model-cache` persiste os pesos do modelo entre reinícios do container, e o `healthcheck` consulta `GET /health`.
 
+> ⚠️ **Memória:** o modelo NLLB-200 `q8` chega a picos acima de **2 GB** durante a inferência. Se o Docker Desktop estiver limitado a 2 GB, o container é encerrado (`SIGKILL`/exit 137) ao traduzir. Aumente a memória da VM para **4 GB ou mais** (Settings → Resources). Em ambientes com pouca RAM, use um modelo menor, por exemplo `Xenova/m2m100_418M` com `SRC_LANG=en` e `TGT_LANG=pt`.
+
 Para construir e rodar a imagem manualmente:
 
 ```bash
@@ -280,7 +282,7 @@ formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão a
 ## ⚠️ Observações e limitações
 
 - **Primeiro uso**: o download inicial dos pesos (~600 MB) é feito via Hugging Face e pode demorar em conexões lentas.
-- **Memória**: o modelo quantizado fica residente no processo; reserve pelo menos ~1,5 GB de RAM para o container/servidor.
+- **Memória**: o modelo quantizado fica residente no processo; reserve pelo menos ~2,5 GB de RAM para o servidor. Em Docker Desktop com 2 GB o container pode ser morto durante a inferência — use 4 GB+ ou um modelo menor (ex.: `Xenova/m2m100_418M` com `SRC_LANG=en` e `TGT_LANG=pt`).
 - **CPU**: a inferência roda em CPU. Textos muito longos não são divididos em chunks — a rota é pensada para legendas curtas.
 - **Códigos de idioma**: `src_lang`/`tgt_lang` precisam ser códigos NLLB válidos (ex.: `eng_Latn`, `por_Latn`, `spa_Latn`); valores inválidos resultam em erro do modelo.
 - **CORS**: se o front-end rodar em outra origem/porta, ajuste `CORS_ORIGIN`.
